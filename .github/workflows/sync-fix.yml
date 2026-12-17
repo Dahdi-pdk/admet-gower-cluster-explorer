@@ -1,0 +1,37 @@
+name: sync-fix
+
+on:
+  push:
+    paths:
+      - '.github/workflows/sync-fix.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download files
+        run: |
+          set -euo pipefail
+          while read -r path url; do
+            curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors -o "$path" "$url"
+          done <<'EOF'
+          backend/main.py https://tmpfiles.org/dl/1797528959.0d0b0e5a59082501/wMAdGOYo9Bvw/main.py
+          docs/BRANCH_TRAVERSAL.md https://tmpfiles.org/dl/1797528960.c3f90e48f276d53d/wQAHGAYc9bu0/branch_traversal.md
+          docs/VALIDATION.md https://tmpfiles.org/dl/1797528979.38956b8c42a939ad/wwAmGsYp9NQ8/validation.md
+          worker/index.js https://tmpfiles.org/dl/1797528980.67a2a2a470833cd7/wkAfGEYFQHVu/index.js
+          worker/lib/xlsx.js https://tmpfiles.org/dl/1797528982.b5b0f6787459a2c9/wFAgGeY4Qxot/xlsx.js
+          EOF
+      - name: Commit files
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Sync exact contents of main.py, docs and worker files"
+          git push
