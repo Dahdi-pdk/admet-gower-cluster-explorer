@@ -122,5 +122,5 @@ Pemeriksaan browser (skrip otomatis Chromium):
 
 - Pengujian browser di atas adalah skrip manual-terotomatisasi pada sesi Chromium, bukan suite E2E yang tersimpan; hanya tes Python dan Node yang dapat dijalankan ulang langsung dari repo.
 - Pengujian hanya dilakukan di Chromium; Safari/Firefox belum diuji.
-- Dataset yang diuji: 140 senyawa dan matriks kecil 4 senyawa. Kinerja untuk ribuan senyawa belum diuji.
+- Dataset yang diuji: 140 senyawa dan matriks kecil 4 senyawa. Kinerja untuk ribuan senyawa belum diukur.
 - Threshold tampilan responsif di bawah 768 px tidak menjadi target utama (aplikasi ditujukan untuk desktop).

@@ -191,7 +191,7 @@ def health() -> dict[str, str]:
 
 
 @app.get("/api/state")
-def get_state() -> dict[str, str]:
+def get_state() -> dict[str, Any]:
     return _state_payload()
 
 

@@ -121,7 +121,7 @@ Toggle tidak mengirim request apa pun dan tidak menyentuh `linkage`, `Z`, `cutof
 
 - `buildTree`: link parent/anak, ukuran, baris, urutan `mergesUnder`.
 - `buildClusterIndex`: hanya node yang seragam di bawah cutoff yang diberi cluster.
-- `hoverLeaf`: cluster C1 {0,1,2,3} → 9 segmen primary + 2 segmen context; subtree saudara tidak ikut; anggota lain di cluster yang sama memberi hasil identik; singleton → 0 primary + 4 context.
+- `hoverLeaf`: cluster C1 {0,1,2,3} → 9 segmen primary + 2 segmen context; subtree saudara tidak ikut; anggota cluster lain memberi hasil sama; singleton → 0 primary + 4 context.
 - `hoverMerge`: node di bawah cutoff → satu cluster + seluruh segmen primary; node 9 (h 0.40 > 0.30) → dua cluster terpisah {4} dan {5}, node itu context; akar → 3 cluster, node 9 dan 10 context, sub-node 6/7/8 primary.
 - Konsistensi semua merge node: primary/context saling eksklusif dan jumlah daun per cluster sesuai subtree.
 - `clusterRowRange` dan rumus `computeXMax`/`axisStep`.
