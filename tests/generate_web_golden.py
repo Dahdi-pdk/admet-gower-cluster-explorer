@@ -54,7 +54,6 @@ def hierarchy_case(label: str, names: list[str], sym: np.ndarray) -> dict:
     y = np.asarray(squareform(sym, checks=False), dtype=np.float64)
     out = {"label": label, "csv": csv_text(names, sym), "n": n, "methods": {}}
     cutoffs = sorted({0.0, 0.1, 0.2, 0.25, 0.3, 0.36, 0.5, 1.0, float(np.round(y.max() * 0.6, 4))})
-    cutoffs = sorted({0.0, 0.1, 0.2, 0.25, 0.3, 0.36, 0.5, 1.0, float(np.round(y.max() * 0.6, 4))})
     for method in METHODS:
         raw = linkage(y, method=method)
         Z = optimal_leaf_ordering(raw, y)
@@ -154,7 +153,7 @@ def main() -> None:
         reports[key] = rep
 
     (OUT / "hierarchy.json").write_text(json.dumps({"cases": cases}, ensure_ascii=False), encoding="utf-8")
-    (OUT / "golden" / "payloads.json").write_text(json.dumps(payloads, ensure_ascii=False), encoding="utf-8")
+    (OUT / "payloads.json").write_text(json.dumps(payloads, ensure_ascii=False), encoding="utf-8")
     (OUT / "reports.json").write_text(json.dumps(reports, ensure_ascii=False), encoding="utf-8")
     print("wrote golden files to", OUT)
 
