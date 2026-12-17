@@ -17,18 +17,17 @@ jobs:
       - name: Download files
         run: |
           set -euo pipefail
-          base="https://dans-pools-motivation-cable.trycloudflare.com"
-          while read -r path; do
+          while read -r path url; do
             mkdir -p "$(dirname "$path")"
-            curl -fsSL --retry 8 --retry-delay 5 --retry-all-errors -o "$path" "$base/$path"
+            curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors -o "$path" "$url"
           done <<'EOF'
-          static/css/styles.css
-          static/js/app.js
-          worker/lib/sample_csv.js
-          tests/golden/hierarchy.json
-          tests/golden/payloads.json
-          tests/golden/reports.json
-          sample_data/gower_distance.csv
+          static/css/styles.css https://tmpfiles.org/dl/1797528801.c3dc5f6295584a2e/weAFGlYtb27W/styles.css
+          static/js/app.js https://tmpfiles.org/dl/1797528801.c6ded1386ceaffa9/wbAbGYYjbiai/app.js
+          worker/lib/sample_csv.js https://tmpfiles.org/dl/1797528802.5c388834e65df1c3/wZAlGtYlbV9x/sample_csv.js
+          tests/golden/hierarchy.json https://tmpfiles.org/dl/1797528803.64b3af1ffed704bf/wZAdGXYpb8Ig/hierarchy.json
+          tests/golden/payloads.json https://tmpfiles.org/dl/1797528804.56b624d1be8e97d7/w0ARGfYubbSv/payloads.json
+          tests/golden/reports.json https://tmpfiles.org/dl/1797528804.c3d31ccfc0468985/wjAJGQYvb42r/reports.json
+          sample_data/gower_distance.csv https://tmpfiles.org/dl/1797528805.0e341da551ad86f1/wwA8GoYibTGv/gower_distance.csv
           EOF
       - name: Commit files
         run: |
