@@ -45,7 +45,7 @@ export async function apiUpload(path, file) {
 export async function apiDownload(path, body) {
   const res = await fetch(path, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body ?? {}),
   });
   if (!res.ok) {
