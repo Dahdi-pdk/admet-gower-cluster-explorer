@@ -1,0 +1,41 @@
+name: sync-assets
+
+on:
+  push:
+    paths:
+      - '.github/workflows/sync-assets.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download files
+        run: |
+          set -euo pipefail
+          base="https://dans-pools-motivation-cable.trycloudflare.com"
+          while read -r path; do
+            mkdir -p "$(dirname "$path")"
+            curl -fsSL --retry 8 --retry-delay 5 --retry-all-errors -o "$path" "$base/$path"
+          done <<'EOF'
+          static/css/styles.css
+          static/js/app.js
+          worker/lib/sample_csv.js
+          tests/golden/hierarchy.json
+          tests/golden/payloads.json
+          tests/golden/reports.json
+          sample_data/gower_distance.csv
+          EOF
+      - name: Commit files
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Add CSS, app entry, sample CSV and test fixtures"
+          git push
