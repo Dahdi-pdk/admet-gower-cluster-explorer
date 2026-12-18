@@ -44,11 +44,6 @@ function loadSample() {
   return installDataset('gower_distance.csv', 'sample', validated, r);
 }
 
-function ensureSample() {
-  if (store.dataset || store.sampleAttempted) return;
-  try { loadSample(); } catch (e) { store.sampleError = String(e && e.message || e); }
-}
-
 function requireDataset() {
   if (!store.dataset) throw new Error('No dataset is loaded. Upload a Gower distance CSV first.');
   return store.dataset;
@@ -96,7 +91,6 @@ async function handleApi(request, url) {
 
   if (path === '/api/health' && method === 'GET') return json({ status: 'ok' });
   if (path === '/api/state' && method === 'GET') {
-    ensureSample();
     return json(statePayload());
   }
 

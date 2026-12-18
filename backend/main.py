@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-import logging
 import threading
-from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
@@ -20,9 +18,6 @@ ROOT = Path(__file__).resolve().parent.parent
 STATIC_DIR = ROOT / "static"
 SAMPLE_PATH = ROOT / "sample_data" / "gower_distance.csv"
 MAX_UPLOAD_BYTES = 25 * 1024 * 1024
-
-logger = logging.getLogger("gower-explorer")
-
 
 # ---------------------------------------------------------------------------
 # In-memory session store (dataset + cached linkage matrices)
@@ -53,13 +48,6 @@ class Store:
                 raise ValueError(f"Bundled sample CSV is invalid: {self.sample_error}")
             self.sample_error = None
             return self._install(SAMPLE_PATH.name, "sample", validated, report)
-
-    def load_sample_if_available(self) -> None:
-        try:
-            self.load_sample()
-        except Exception as exc:  # keep the app usable even if the sample is missing
-            self.sample_error = str(exc)
-            logger.warning("Sample dataset was not loaded: %s", exc)
 
     def upload(self, filename: str, data: bytes) -> tuple[engine.Dataset, dict[str, Any]]:
         report, validated = engine.validate_csv_bytes(data, filename)
@@ -94,12 +82,6 @@ store = Store()
 # App
 # ---------------------------------------------------------------------------
 
-@asynccontextmanager
-async def lifespan(_app: FastAPI):
-    store.load_sample_if_available()
-    yield
-
-
 app = FastAPI(
     title="ADMET Gower Cluster Explorer",
     description=(
@@ -107,7 +89,6 @@ app = FastAPI(
         "(ADMET compound grouping)."
     ),
     version="1.0.0",
-    lifespan=lifespan,
 )
 
 
