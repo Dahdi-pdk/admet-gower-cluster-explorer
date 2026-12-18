@@ -295,6 +295,8 @@ def post_export_xlsx(req: ExportRequest) -> Response:
 # ---------------------------------------------------------------------------
 
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+app.mount("/css", StaticFiles(directory=str(STATIC_DIR / "css")), name="css")
+app.mount("/js", StaticFiles(directory=str(STATIC_DIR / "js")), name="js")
 
 
 @app.get("/", include_in_schema=False)
