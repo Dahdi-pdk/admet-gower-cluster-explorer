@@ -196,6 +196,15 @@ async function handleApi(request, url) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.pathname === '/app/' || url.pathname === '/app/index.html') {
+      return Response.redirect(new URL('/app', url).toString(), 308);
+    }
+    if (url.pathname === '/app' && (request.method === 'GET' || request.method === 'HEAD')) {
+      if (env.ASSETS) {
+        const assetUrl = new URL('/explorer.html', url);
+        return env.ASSETS.fetch(new Request(assetUrl.toString(), { method: request.method, headers: request.headers }));
+      }
+    }
     if (url.pathname.startsWith('/api/')) {
       const res = await handleApi(request, url);
       if (res) return res;

@@ -299,6 +299,11 @@ app.mount("/css", StaticFiles(directory=str(STATIC_DIR / "css")), name="css")
 app.mount("/js", StaticFiles(directory=str(STATIC_DIR / "js")), name="js")
 
 
+@app.get("/app", include_in_schema=False)
+def explorer() -> FileResponse:
+    return FileResponse(STATIC_DIR / "explorer.html")
+
+
 @app.get("/", include_in_schema=False)
 def index() -> FileResponse:
     return FileResponse(STATIC_DIR / "index.html")
