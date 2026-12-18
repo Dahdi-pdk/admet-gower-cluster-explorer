@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>GowerLab — ADMET Gower Cluster Explorer</title>
-  <meta name="description" content="Clustering hierarki senyawa dengan jarak Gower: dari data Excel ADMET atau dari matriks Gower CSV, lengkap dengan senyawa referensi.">
+  <meta name="description" content="Clustering hierarki senyawa dari matriks jarak Gower berformat CSV, lengkap dengan senyawa referensi.">
   <link rel="stylesheet" href="css/home.css">
 </head>
 <body>
@@ -37,10 +37,10 @@
     <section class="hero">
       <div class="hero-copy">
         <h1>Cluster tools</h1>
-        <p class="lead">Temukan kesamaan melalui jarak metematis</p>
+        <p class="lead">Temukan kesamaan senyawa melalui matriks jarak Gower</p>
         <div class="hero-actions">
-          <a class="btn btn-primary btn-lg" href="/app">Clustering dari Excel <span aria-hidden="true">→</span></a>
-          <a class="btn btn-ghost btn-lg" href="/app">Buka cluster explorer</a>
+          <a class="btn btn-primary btn-lg" href="/app">Unggah matriks Gower <span aria-hidden="true">→</span></a>
+          <a class="btn btn-ghost btn-lg" href="#alur">Lihat alur Gower</a>
         </div>
         <ul class="hero-facts">
           <li><b>4</b><span>metode linkage</span></li>
@@ -131,17 +131,17 @@
       </div>
     </section>
 
-    <!-- ================= FITUR ================= -->
-    <section id="fitur" class="features">
+    <!-- ================= ALUR GOWER ================= -->
+    <section id="alur" class="features">
       <div class="section-head">
         <div>
-            <h2>Pilih titik awal analisismu.</h2>
+            <h2>Alur analisis Gower.</h2>
         </div>
-        <p class="section-note">Keduanya berjalan lokal di server ini. Tidak ada data yang dikirim ke pihak ketiga.</p>
+        <p class="section-note">Explorer hanya memproses matriks jarak Gower berformat CSV. Siapkan matriksnya dulu, lalu unggah di explorer. Semua proses berjalan lokal di server ini.</p>
       </div>
 
       <div class="feature-grid">
-        <article class="feature-card feature-card--excel">
+        <article class="feature-card">
           <div class="feature-top">
             <span class="feature-num">01</span>
             <span class="feature-icon" aria-hidden="true">
@@ -151,16 +151,15 @@
               </svg>
             </span>
           </div>
-          <h3>Clustering dari Nol</h3>
-          <p class="feature-desc">Unggah Excel data ADMET. Aplikasi menghitung matriks jarak Gower, membangun dendrogram, dan menemukan cluster pada cut-off pilihanmu.</p>
+          <h3>Siapkan matriks Gower</h3>
+          <p class="feature-desc">Explorer tidak menghitung jarak dari data mentah. Hitung matriks jarak Gower lebih dulu, lalu simpan sebagai CSV. Matriks berisi label senyawa yang sama di baris dan kolom, diagonal 0, dan nilai 0–1.</p>
           <ul class="feature-list">
-            <li>Seret &amp; lepas atau pilih berkas <b>.xlsx</b></li>
-            <li>Atur kolom awal, kolom akhir, kolom parameter, cut-off, dan metode</li>
-            <li>Hasil: dendrogram, anggota cluster, medoid, silhouette, MDS</li>
+            <li>Hitung jarak Gower antar senyawa dari data ADMET di luar aplikasi</li>
+            <li>Susun matriks persegi: label baris = label kolom, simetris, diagonal 0</li>
+            <li>Simpan sebagai berkas <b>.csv</b>; contoh format ada di halaman explorer</li>
           </ul>
           <div class="feature-foot">
-            <a class="btn btn-primary" href="/app">Mulai clustering <span aria-hidden="true">→</span></a>
-            <span class="feature-meta">Templat Excel tersedia</span>
+            <span class="feature-meta">Tahap persiapan · di luar aplikasi</span>
           </div>
         </article>
 
@@ -175,7 +174,7 @@
             </span>
           </div>
           <h3>Clustering Hasil Gower</h3>
-          <p class="feature-desc">Sudah punya matriks jarak Gower? Unggah CSV, pilih senyawa referensi, lalu lihat cluster mana yang memuatnya beserta seluruh anggotanya.</p>
+          <p class="feature-desc">Sudah punya matriks jarak Gower? Unggah CSV, pilih senyawa referensi, lalu lihat cluster mana yang memuatnya beserta seluruh anggotanya. Data contoh juga tersedia.</p>
           <ul class="feature-list">
             <li>Seret &amp; lepas atau pilih berkas <b>.csv</b> matriks jarak</li>
             <li>Pilih satu atau beberapa senyawa referensi dan cut-off</li>
@@ -183,7 +182,7 @@
           </ul>
           <div class="feature-foot">
             <a class="btn btn-primary" href="/app">Buka cluster explorer <span aria-hidden="true">→</span></a>
-            <span class="feature-meta">Templat CSV tersedia</span>
+            <span class="feature-meta">Data contoh tersedia</span>
           </div>
         </article>
       </div>
