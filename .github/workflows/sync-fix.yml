@@ -1,5 +1,5 @@
 name: sync-fix
-on: workflow_dispatch
+on: push
 permissions:
   contents: write
 jobs:
