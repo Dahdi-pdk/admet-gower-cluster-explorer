@@ -1771,7 +1771,7 @@ async function loadSampleDataset() {
 
 // ---------------------------------------------------------------------- views
 function setNavActive(key) {
-  document.querySelectorAll('.nav-item').forEach((btn) => {
+  document.querySelectorAll('.nav-item[data-nav]').forEach((btn) => {
     btn.classList.toggle('is-active', btn.dataset.nav === key);
   });
 }
@@ -1850,8 +1850,8 @@ function closeGuide() {
 
 // ------------------------------------------------------------------- events
 function bindEvents() {
-  // Sidebar navigation
-  document.querySelectorAll('.nav-item').forEach((btn) => {
+  // Sidebar navigation (in-page views only; the Home link navigates to /)
+  document.querySelectorAll('.nav-item[data-nav]').forEach((btn) => {
     btn.addEventListener('click', () => showView(btn.dataset.nav));
   });
 

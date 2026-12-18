@@ -11,15 +11,19 @@
 <body>
 <div class="app-shell" data-view="explorer">
   <aside class="sidebar" aria-label="Navigation">
-    <div class="brand">
+    <a class="brand" href="/" title="Back to home">
       <div class="brand-mark" aria-hidden="true">G</div>
       <div class="brand-text">
         <div class="brand-name">GOWER LAB</div>
         <div class="brand-sub">ADMET CLUSTER EXPLORER</div>
       </div>
-    </div>
+    </a>
 
     <nav class="nav" aria-label="Workspace">
+      <a class="nav-item" href="/" title="Back to home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v9.5h12V10"/><path d="M10 19.5v-5h4v5"/></svg>
+        <span>Home</span>
+      </a>
       <div class="nav-label">WORKSPACE</div>
       <button type="button" class="nav-item is-active" data-nav="explorer" title="Cluster explorer">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>
