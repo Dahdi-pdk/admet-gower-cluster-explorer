@@ -34,7 +34,7 @@ function rowXml(values) {
   return out;
 }
 
-function sheetXml(rows) {
+export function sheetXml(rows) {
   let out = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
   out += '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">';
   out += '<sheetData>';
@@ -43,7 +43,7 @@ function sheetXml(rows) {
   return out;
 }
 
-function buildZip(entries) {
+export function buildZip(entries) {
   // entries: [{name, data: Uint8Array}]
   const encoder = new TextEncoder();
   const localParts = [];
@@ -148,7 +148,7 @@ function crc32(data) {
   return (crc ^ 0xFFFFFFFF) >>> 0;
 }
 
-function textBytes(s) {
+export function textBytes(s) {
   return new TextEncoder().encode(s);
 }
 

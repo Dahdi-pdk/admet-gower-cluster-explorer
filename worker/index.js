@@ -1,5 +1,7 @@
-import { methodsList, DEFAULT_METHOD, DEFAULT_CUTOFF, emptyReport, validateCsvBytes, buildDataset, datasetMeta, normalizeReferences, validateMethod, validateCutoff, computeLinkage, linkagePayload, analyze, compareCutoffs, defaults as defaultsFn } from './lib/engine.js';
+import { methodsList, DEFAULT_METHOD, DEFAULT_CUTOFF, emptyReport, randomHex, validateCsvBytes, buildDataset, datasetMeta, normalizeReferences, validateMethod, validateCutoff, computeLinkage, linkagePayload, analyze, compareCutoffs, defaults as defaultsFn } from './lib/engine.js';
 import { buildXlsx } from './lib/xlsx.js';
+import { parseWorkbook } from './lib/xlsx-read.js';
+import { inspectWorkbook, computeGower, buildTemplateXlsx, buildGowerTemplateCsv } from './lib/gower.js';
 import sampleCsv from './lib/sample_csv.js';
 
 // In-memory session store (per isolate).
@@ -8,7 +10,10 @@ const store = {
   linkageCache: new Map(),
   sampleError: null,
   sampleAttempted: false,
+  gowerUploads: new Map(),
 };
+
+const MAX_EXCEL_BYTES = 25 * 1024 * 1024;
 
 function json(data, status = 200, headers = {}) {
   return new Response(JSON.stringify(data), {
@@ -90,6 +95,91 @@ async function handleApi(request, url) {
   const method = request.method;
 
   if (path === '/api/health' && method === 'GET') return json({ status: 'ok' });
+
+  if (path === '/api/template/excel' && method === 'GET') {
+    const bytes = buildTemplateXlsx();
+    return new Response(bytes, {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'Content-Disposition': 'attachment; filename="templat_hitung_gower.xlsx"',
+      },
+    });
+  }
+
+  if (path === '/api/template/gower' && method === 'GET') {
+    return new Response(buildGowerTemplateCsv(), {
+      status: 200,
+      headers: {
+        'Content-Type': 'text/csv; charset=utf-8',
+        'Content-Disposition': 'attachment; filename="templat_gower_distance.csv"',
+      },
+    });
+  }
+
+  if (path === '/api/gower/inspect' && method === 'POST') {
+    let form;
+    try {
+      form = await request.formData();
+    } catch {
+      return errorResponse(400, 'Gagal membaca unggahan berkas.');
+    }
+    const file = form.get('file');
+    if (!file || typeof file === 'string') return errorResponse(422, 'Pilih berkas Excel terlebih dahulu.');
+    const filename = file.name || 'data.xlsx';
+    if (!/\.(xlsx|xlsm)$/i.test(filename)) {
+      return errorResponse(400, 'Format berkas tidak didukung. Pilih berkas Excel (.xlsx atau .xlsm).');
+    }
+    const data = new Uint8Array(await file.arrayBuffer());
+    if (!data.length) return errorResponse(400, 'Berkas kosong. Pilih berkas yang berisi data.');
+    if (data.length > MAX_EXCEL_BYTES) return errorResponse(400, 'Ukuran berkas melebihi batas 25 MB.');
+    try {
+      const workbook = parseWorkbook(data);
+      const inspection = inspectWorkbook(workbook);
+      const token = randomHex(24);
+      while (store.gowerUploads.size >= 8) {
+        const oldest = store.gowerUploads.keys().next().value;
+        store.gowerUploads.delete(oldest);
+      }
+      store.gowerUploads.set(token, { workbook, filename, size: data.length });
+      return json({ token, filename, size: data.length, ...inspection });
+    } catch (e) {
+      return errorResponse(400, `Gagal membaca berkas Excel: ${String(e && e.message || e)}`);
+    }
+  }
+
+  if (path === '/api/gower/compute' && method === 'POST') {
+    const body = await parseBody(request);
+    const upload = store.gowerUploads.get(body.token);
+    if (!upload) return errorResponse(400, 'Sesi unggahan tidak ditemukan. Unggah ulang berkas Excel.');
+    try {
+      if (!body.sheet) throw new Error('Pilih sheet data terlebih dahulu.');
+      const result = computeGower(upload.workbook, {
+        sheet: String(body.sheet),
+        kolom_awal: body.kolom_awal,
+        kolom_akhir: body.kolom_akhir,
+        kolom_variabel: body.kolom_variabel,
+      });
+      const csvName = `gower_dari_${upload.filename.replace(/\.[^.]+$/, '')}.csv`;
+      const bytes = new TextEncoder().encode(result.csv);
+      const { report, validated } = validateCsvBytes(bytes, csvName);
+      if (!validated) {
+        throw new Error(`Matriks Gower tidak valid: ${(report.errors || []).join('; ')}`);
+      }
+      const ds = installDataset(csvName, 'upload', validated, report);
+      return json({
+        ok: true,
+        info: { ...result.info, filename: upload.filename },
+        senyawa: result.senyawa,
+        preview: result.preview,
+        csv: result.csv,
+        dataset: datasetMeta(ds),
+        report,
+      });
+    } catch (e) {
+      return errorResponse(400, String(e && e.message || e));
+    }
+  }
   if (path === '/api/state' && method === 'GET') {
     return json(statePayload());
   }
