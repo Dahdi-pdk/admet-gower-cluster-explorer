@@ -1,0 +1,23 @@
+name: sync-v2
+on:
+  push:
+    paths:
+      - .github/workflows/sync-v2.yml
+      - .github/sync_v2.py
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply pending handoff changes
+        run: python3 .github/sync_v2.py
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add static/js/app.js worker/lib/gower.js
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -m "Add pending CSV handoff to explorer and sync gower newline [skip ci]"
+          git push
