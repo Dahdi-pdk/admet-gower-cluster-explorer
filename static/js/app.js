@@ -2177,6 +2177,15 @@ async function init() {
   $('zoom-level').textContent = '100%';
 
   try {
+    try {
+      const pending = sessionStorage.getItem('gowerlab.pendingCsv');
+      if (pending) {
+        sessionStorage.removeItem('gowerlab.pendingCsv');
+        const name = sessionStorage.getItem('gowerlab.pendingName') || 'gower_distance.csv';
+        sessionStorage.removeItem('gowerlab.pendingName');
+        await apiUpload('/api/dataset/upload', new File([pending], name, { type: 'text/csv' }));
+      }
+    } catch (_) { /* handoff opsional; lanjut dengan state server */ }
     const st = await apiGet('/api/state');
     state.methods = st.methods || [];
     renderMethodPills();
